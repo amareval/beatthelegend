@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Beat the Legend Prototype - Team Mode</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;700&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f1f5f9; /* Light gray background */
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 40px;
+            gap: 60px;
+        }
+
+        /* ----- SHARED STYLES ----- */
+        .device-label {
+            text-align: center;
+            font-size: 14px;
+            font-weight: 600;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 15px;
+        }
+
+        .shadow-soft {
+            box-shadow: 0 20px 40px -5px rgba(0, 0, 0, 0.1), 0 10px 15px -3px rgba(0, 0, 0, 0.05);
+        }
+
+        .font-oswald {
+            font-family: 'Oswald', sans-serif;
+        }
+
+        /* ----- PROJECTOR SCREEN (Top) ----- */
+        .projector-container {
+            width: 900px;
+            height: 500px;
+            background-color: white;
+            border: 8px solid #e2e8f0;
+            border-radius: 12px;
+            overflow: hidden;
+            display: flex;
+        }
+
+        /* Projector Left (The Battle) - 70% */
+        .projector-left {
+            width: 70%;
+            display: flex;
+            flex-direction: column;
+            background: #f8fafc;
+            position: relative;
+        }
+
+        /* Top Battle Area */
+        .battle-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            position: relative;
+        }
+
+        .legend-card {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 20px 40px;
+            border-bottom: 1px solid #e2e8f0;
+            background: #fff;
+        }
+
+        .challenger-card {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 20px 40px;
+            background: #f0fdf4; /* Light green tint */
+        }
+
+        .role-label {
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: #94a3b8;
+            margin-bottom: 5px;
+        }
+
+        .name-lg {
+            font-family: 'Oswald', sans-serif;
+            font-size: 42px;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: #1e293b;
+            line-height: 1;
+        }
+
+        .score-lg {
+            font-family: 'Oswald', sans-serif;
+            font-size: 56px;
+            font-weight: 700;
+            color: #0f172a;
+        }
+
+        /* VS Badge */
+        .vs-badge {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            border: 2px solid #e2e8f0;
+            color: #64748b;
+            font-weight: 800;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 14px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            z-index: 10;
+        }
+
+        /* SCORECARD (Bottom of Projector) */
+        .scorecard-container {
+            height: 160px; /* Taller for Team Mode labels */
+            background: #1e293b;
+            border-top: 1px solid #334155;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .score-row {
+            display: flex;
+            height: 50%;
+            align-items: center;
+        }
+
+        .score-label {
+            width: 90px;
+            color: #94a3b8;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            padding-left: 10px;
+            line-height: 1.2;
+        }
+
+        .frames-grid {
+            flex: 1;
+            display: flex;
+            height: 100%;
+            border-left: 1px solid #475569;
+        }
+
+        .frame-box {
+            flex: 1;
+            border-right: 1px solid #475569;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        .frame-header {
+            height: 40%;
+            display: flex;
+            border-bottom: 1px solid #475569;
+        }
+        .shot-1, .shot-2 {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Oswald', sans-serif;
+            font-size: 14px;
+            color: #cbd5e1;
+        }
+        .shot-1 { border-right: 1px solid #475569; }
+
+        .frame-total {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Oswald', sans-serif;
+            font-size: 18px;
+            font-weight: 700;
+            color: white;
+        }
+        
+        /* Contributor Tag (New for Team Mode) */
+        .contributor-tag {
+            position: absolute;
+            bottom: 2px;
+            right: 2px;
+            font-size: 8px;
+            color: #facc15;
+            text-transform: uppercase;
+            font-weight: 700;
+            background: rgba(0,0,0,0.3);
+            padding: 1px 3px;
+            border-radius: 2px;
+        }
+
+
+        /* Projector Right (Leaderboard) - 30% */
+        .projector-sidebar {
+            width: 30%;
+            background: #1e293b;
+            color: white;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sidebar-header {
+            font-family: 'Oswald', sans-serif;
+            font-size: 18px;
+            font-weight: 500;
+            text-transform: uppercase;
+            color: #94a3b8;
+            border-bottom: 1px solid #334155;
+            padding-bottom: 10px;
+            margin-bottom: 10px;
+        }
+
+        .lb-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #334155;
+            font-size: 14px;
+        }
+        .lb-row:last-child { border-bottom: none; }
+
+        .lb-rank { color: #facc15; font-weight: 700; width: 25px; }
+        .lb-name { flex: 1; font-weight: 600; }
+        .lb-score { font-family: 'Oswald', sans-serif; letter-spacing: 1px; color: #cbd5e1; font-weight: 700; }
+
+
+        /* ----- TABLET KIOSK (Bottom) ----- */
+        .tablet-frame {
+            width: 800px;
+            height: 550px;
+            background: #ffffff;
+            border: 12px solid #cbd5e1;
+            border-radius: 24px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .tablet-header {
+            height: 50px;
+            background: #f1f5f9;
+            border-bottom: 1px solid #e2e8f0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 20px;
+        }
+
+        .th-title {
+            font-family: 'Oswald', sans-serif;
+            font-weight: 700;
+            font-size: 18px;
+            color: #3b82f6;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .tablet-body {
+            flex: 1;
+            display: flex;
+        }
+
+        /* Tablet Left (Gameplay) - 70% */
+        .tablet-left {
+            width: 70%;
+            display: flex;
+            flex-direction: column;
+            border-right: 1px solid #e2e8f0;
+        }
+
+        .tablet-game-view {
+            flex: 1;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            background: white;
+        }
+
+        /* Tablet Scorecard (Light Theme) */
+        .tablet-scorecard {
+            margin-top: auto;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        
+        .ts-row {
+            display: flex;
+            height: 60px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        .ts-row:last-child { border-bottom: none; }
+        
+        .ts-label {
+            width: 90px;
+            background: #f8fafc;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 700;
+            color: #64748b;
+            border-right: 1px solid #e2e8f0;
+            line-height: 1.2;
+            text-align: center;
+            padding: 0 5px;
+        }
+        
+        .ts-grid { flex: 1; display: flex; }
+        
+        .ts-frame {
+            flex: 1;
+            border-right: 1px solid #e2e8f0;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+        
+        .ts-shots { height: 50%; border-bottom: 1px solid #f1f5f9; display: flex; }
+        .ts-s1, .ts-s2 { flex: 1; display: flex; align-items: center; justify-content: center; font-size: 12px; color: #334155; }
+        .ts-s1 { border-right: 1px solid #f1f5f9; }
+        
+        .ts-total { flex: 1; display: flex; align-items: center; justify-content: center; font-weight: 700; color: #0f172a; font-size: 14px; }
+
+        .ts-contributor {
+            position: absolute;
+            bottom: 2px;
+            right: 2px;
+            font-size: 9px;
+            color: #3b82f6;
+            font-weight: 700;
+            background: #eff6ff;
+            padding: 1px 3px;
+            border-radius: 2px;
+        }
+
+
+        /* Match Summary Card inside Tablet */
+        .match-summary {
+            display: flex;
+            justify-content: space-between;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .summary-block {
+            text-align: center;
+        }
+        .sb-label { font-size: 11px; font-weight: 700; color: #94a3b8; text-transform: uppercase; letter-spacing: 1px; }
+        .sb-value { font-family: 'Oswald', sans-serif; font-size: 32px; font-weight: 700; color: #1e293b; line-height: 1.2; }
+        .sb-sub { font-size: 12px; color: #64748b; font-weight: 600; }
+
+
+        /* Tablet Footer (Lane Roster) */
+        .tablet-footer {
+            height: 120px;
+            background: #f8fafc;
+            border-top: 1px solid #e2e8f0;
+            padding: 15px;
+            display: flex;
+            gap: 15px;
+        }
+
+        .lane-player {
+            flex: 1;
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            position: relative;
+        }
+        
+        .lane-player.best-ball {
+            border: 2px solid #facc15; /* Gold border for best ball contributor */
+            background: #fffbeb;
+        }
+
+        .lp-avatar {
+            width: 32px; height: 32px; border-radius: 50%; background: #cbd5e1;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 11px; font-weight: 700; color: white; margin-bottom: 4px;
+        }
+        .best-ball .lp-avatar { background: #facc15; color: #713f12; }
+
+        .lp-name { font-weight: 700; font-size: 13px; color: #1e293b; }
+        .lp-score { font-family: 'Oswald', sans-serif; font-size: 14px; color: #64748b; }
+        
+        .contribution-badge {
+            position: absolute;
+            top: -8px;
+            background: #facc15;
+            color: #713f12;
+            font-size: 10px;
+            font-weight: 800;
+            padding: 2px 8px;
+            border-radius: 10px;
+            text-transform: uppercase;
+        }
+
+        /* Tablet Right (Leaderboard) - 30% */
+        .tablet-sidebar {
+            width: 30%;
+            background: white;
+            padding: 15px;
+        }
+        
+        /* Light Theme Sidebar for Tablet */
+        .tablet-sidebar .sidebar-header { color: #334155; border-color: #e2e8f0; }
+        .tablet-sidebar .lb-row { border-color: #f1f5f9; color: #334155; }
+        .tablet-sidebar .lb-rank { color: #f59e0b; }
+        .tablet-sidebar .lb-score { color: #64748b; }
+
+    </style>
+</head>
+<body>
+
+    <!-- 1. PROJECTOR SCREEN (TOP) -->
+    <div>
+        <div class="device-label">End-of-Lane Projector (Public)</div>
+        <div class="projector-container shadow-soft">
+            
+            <!-- LEFT: Comparison Area -->
+            <div class="projector-left">
+                
+                <!-- TOP: Battle Header -->
+                <div class="battle-area">
+                    <div class="vs-badge">VS</div>
+                    
+                    <!-- The Legend (Target) -->
+                    <div class="legend-card">
+                        <div>
+                            <div class="role-label text-blue-500">Target to Beat</div>
+                            <div class="name-lg">BigMike</div>
+                        </div>
+                        <div class="score-lg text-blue-500">185</div>
+                    </div>
+
+                    <!-- The Challenger (TEAM) -->
+                    <div class="challenger-card">
+                        <div>
+                            <div class="role-label text-green-600">Current Team</div>
+                            <div class="name-lg">TEAM ALEX</div>
+                        </div>
+                        <div class="text-right">
+                            <div class="score-lg">112</div>
+                            <div class="text-xs font-bold text-red-500 uppercase tracking-wider">Trailing by 15</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- BOTTOM: Scorecard (Team Mode) -->
+                <div class="scorecard-container">
+                    <!-- Legend Row -->
+                    <div class="score-row">
+                        <div class="score-label">Legend</div>
+                        <div class="frames-grid">
+                            <!-- Frames 1-10 -->
+                            <div class="frame-box"><div class="frame-header"><div class="shot-1">X</div><div class="shot-2"></div></div><div class="frame-total">20</div></div>
+                            <div class="frame-box"><div class="frame-header"><div class="shot-1">9</div><div class="shot-2">/</div></div><div class="frame-total">39</div></div>
+                            <div class="frame-box"><div class="frame-header"><div class="shot-1">X</div><div class="shot-2"></div></div><div class="frame-total">59</div></div>
+                            <div class="frame-box"><div class="frame-header"><div class="shot-1">8</div><div class="shot-2">1</div></div><div class="frame-total">68</div></div>
+                            <div class="frame-box"><div class="frame-header"><div class="shot-1">9</div><div class="shot-2">-</div></div><div class="frame-total">77</div></div>
+                            <div class="frame-box"><div class="frame-header"><div class="shot-1">X</div><div class="shot-2"></div></div><div class="frame-total">97</div></div>
+                            <div class="frame-box"><div class="frame-header"><div class="shot-1">X</div><div class="shot-2"></div></div><div class="frame-total">127</div></div>
+                            <div class="frame-box"><div class="frame-header"><div class="shot-1">9</div><div class="shot-2">/</div></div><div class="frame-total">147</div></div>
+                            <div class="frame-box"><div class="frame-header"><div class="shot-1">9</div><div class="shot-2">/</div></div><div class="frame-total">165</div></div>
+                            <div class="frame-box"><div class="frame-header"><div class="shot-1">X</div><div class="shot-2">X</div></div><div class="frame-total">185</div></div>
+                        </div>
+                    </div>
+                    <!-- Player Row (TEAM) -->
+                    <div class="score-row">
+                        <div class="score-label text-green-400">Team Best Ball</div>
+                        <div class="frames-grid">
+                            <!-- Frames 1-10 with Contributor Tags -->
+                            <div class="frame-box"><div class="frame-header"><div class="shot-1">9</div><div class="shot-2">/</div></div><div class="frame-total">18</div><div class="contributor-tag">ALEX</div></div>
+                            <div class="frame-box"><div class="frame-header"><div class="shot-1">8</div><div class="shot-2">-</div></div><div class="frame-total">26</div><div class="contributor-tag">SARAH</div></div>
+                            <div class="frame-box"><div class="frame-header"><div class="shot-1">X</div><div class="shot-2"></div></div><div class="frame-total">46</div><div class="contributor-tag">JOHN</div></div>
+                            <div class="frame-box"><div class="frame-header"><div class="shot-1">9</div><div class="shot-2">/</div></div><div class="frame-total">66</div><div class="contributor-tag">ALEX</div></div>
+                            <div class="frame-box"><div class="frame-header"><div class="shot-1">X</div><div class="shot-2"></div></div><div class="frame-total">94</div><div class="contributor-tag">EMILY</div></div>
+                            <div class="frame-box"><div class="frame-header"><div class="shot-1">8</div><div class="shot-2">/</div></div><div class="frame-total">112</div><div class="contributor-tag">SARAH</div></div>
+                            <div class="frame-box active-frame"><div class="frame-header"><div class="shot-1"></div><div class="shot-2"></div></div><div class="frame-total"></div></div>
+                            <div class="frame-box"><div class="frame-header"><div class="shot-1"></div><div class="shot-2"></div></div><div class="frame-total"></div></div>
+                            <div class="frame-box"><div class="frame-header"><div class="shot-1"></div><div class="shot-2"></div></div><div class="frame-total"></div></div>
+                            <div class="frame-box"><div class="frame-header"><div class="shot-1"></div><div class="shot-2"></div></div><div class="frame-total"></div></div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- RIGHT: Center Leaderboard -->
+            <div class="projector-sidebar">
+                <div class="sidebar-header">Today's Legends</div>
+                <div class="lb-row"><span class="lb-rank">1</span><span class="lb-name">BigMike</span><span class="lb-score">185</span></div>
+                <div class="lb-row"><span class="lb-rank">2</span><span class="lb-name">SarahK</span><span class="lb-score">172</span></div>
+                <div class="lb-row"><span class="lb-rank">3</span><span class="lb-name">BowlKing</span><span class="lb-score">168</span></div>
+                <div class="lb-row"><span class="lb-rank">4</span><span class="lb-name">Dave99</span><span class="lb-score">165</span></div>
+                <div class="lb-row"><span class="lb-rank">5</span><span class="lb-name">Jen_L</span><span class="lb-score">150</span></div>
+            </div>
+
+        </div>
+    </div>
+
+
+    <!-- 2. LANE TABLET (BOTTOM) -->
+    <div>
+        <div class="device-label">Lane Tablet (Kiosk)</div>
+        <div class="tablet-frame shadow-soft">
+            
+            <!-- Header -->
+            <div class="tablet-header">
+                <div class="th-title"><i class="fas fa-users"></i> TEAM BEAT THE LEGEND</div>
+                <div style="font-weight:600; color:#334155; font-size:13px;">Lane 12 • Team Mode</div>
+            </div>
+
+            <div class="tablet-body">
+                
+                <!-- LEFT: Gameplay + Footer -->
+                <div class="tablet-left">
+                    
+                    <!-- Main Game View -->
+                    <div class="tablet-game-view">
+                        
+                        <!-- Match Summary Stats -->
+                        <div class="match-summary">
+                            <div class="summary-block">
+                                <div class="sb-label">Team Score</div>
+                                <div class="sb-value">112</div>
+                                <div class="sb-sub">Best Ball</div>
+                            </div>
+                            <div class="summary-block">
+                                <div class="sb-label">Needed</div>
+                                <div class="sb-value text-blue-500">73</div>
+                                <div class="sb-sub">In 3 Frames</div>
+                            </div>
+                            <div class="summary-block">
+                                <div class="sb-label">Legend Score</div>
+                                <div class="sb-value text-slate-400">185</div>
+                                <div class="sb-sub">BigMike</div>
+                            </div>
+                        </div>
+
+                        <!-- SCORECARD (Light Mode) -->
+                        <div class="tablet-scorecard">
+                            <div class="ts-row">
+                                <div class="ts-label">Legend</div>
+                                <div class="ts-grid">
+                                    <div class="ts-frame"><div class="ts-shots"><div class="ts-s1">X</div><div class="ts-s2"></div></div><div class="ts-total">20</div></div>
+                                    <div class="ts-frame"><div class="ts-shots"><div class="ts-s1">9</div><div class="ts-s2">/</div></div><div class="ts-total">39</div></div>
+                                    <div class="ts-frame"><div class="ts-shots"><div class="ts-s1">X</div><div class="ts-s2"></div></div><div class="ts-total">59</div></div>
+                                    <div class="ts-frame"><div class="ts-shots"><div class="ts-s1">8</div><div class="ts-s2">1</div></div><div class="ts-total">68</div></div>
+                                    <div class="ts-frame"><div class="ts-shots"><div class="ts-s1">9</div><div class="ts-s2">-</div></div><div class="ts-total">77</div></div>
+                                    <div class="ts-frame"><div class="ts-shots"><div class="ts-s1">X</div><div class="ts-s2"></div></div><div class="ts-total">97</div></div>
+                                    <div class="ts-frame"><div class="ts-shots"><div class="ts-s1">X</div><div class="ts-s2"></div></div><div class="ts-total">127</div></div>
+                                    <div class="ts-frame"><div class="ts-shots"><div class="ts-s1">9</div><div class="ts-s2">/</div></div><div class="ts-total">147</div></div>
+                                    <div class="ts-frame"><div class="ts-shots"><div class="ts-s1">9</div><div class="ts-s2">/</div></div><div class="ts-total">165</div></div>
+                                    <div class="ts-frame"><div class="ts-shots"><div class="ts-s1">X</div><div class="ts-s2">X</div></div><div class="ts-total">185</div></div>
+                                </div>
+                            </div>
+                            <div class="ts-row">
+                                <div class="ts-label" style="color:#22c55e;">Team<br><span style="font-size:10px; color:#94a3b8;">(Best Ball)</span></div>
+                                <div class="ts-grid">
+                                    <div class="ts-frame"><div class="ts-shots"><div class="ts-s1">9</div><div class="ts-s2">/</div></div><div class="ts-total">18</div><div class="ts-contributor">ALEX</div></div>
+                                    <div class="ts-frame"><div class="ts-shots"><div class="ts-s1">8</div><div class="ts-s2">-</div></div><div class="ts-total">26</div><div class="ts-contributor">SARAH</div></div>
+                                    <div class="ts-frame"><div class="ts-shots"><div class="ts-s1">X</div><div class="ts-s2"></div></div><div class="ts-total">46</div><div class="ts-contributor">JOHN</div></div>
+                                    <div class="ts-frame"><div class="ts-shots"><div class="ts-s1">9</div><div class="ts-s2">/</div></div><div class="ts-total">66</div><div class="ts-contributor">ALEX</div></div>
+                                    <div class="ts-frame"><div class="ts-shots"><div class="ts-s1">X</div><div class="ts-s2"></div></div><div class="ts-total">94</div><div class="ts-contributor">EMILY</div></div>
+                                    <div class="ts-frame"><div class="ts-shots"><div class="ts-s1">8</div><div class="ts-s2">/</div></div><div class="ts-total">112</div><div class="ts-contributor">SARAH</div></div>
+                                    <div class="ts-frame ts-active"><div class="ts-shots"><div class="ts-s1"></div><div class="ts-s2"></div></div><div class="ts-total"></div></div>
+                                    <div class="ts-frame"><div class="ts-shots"><div class="ts-s1"></div><div class="ts-s2"></div></div><div class="ts-total"></div></div>
+                                    <div class="ts-frame"><div class="ts-shots"><div class="ts-s1"></div><div class="ts-s2"></div></div><div class="ts-total"></div></div>
+                                    <div class="ts-frame"><div class="ts-shots"><div class="ts-s1"></div><div class="ts-s2"></div></div><div class="ts-total"></div></div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- Footer: Lane Roster -->
+                    <div class="tablet-footer">
+                        <div class="lane-player">
+                            <div class="lp-avatar">AL</div>
+                            <div class="lp-name">Alex</div>
+                            <div class="lp-score">Score: 95</div>
+                        </div>
+                        <div class="lane-player best-ball">
+                            <div class="contribution-badge">Best Ball</div>
+                            <div class="lp-avatar">SA</div>
+                            <div class="lp-name">Sarah</div>
+                            <div class="lp-score">Score: 112</div>
+                        </div>
+                        <div class="lane-player">
+                            <div class="lp-avatar">JO</div>
+                            <div class="lp-name">John</div>
+                            <div class="lp-score">Score: 88</div>
+                        </div>
+                        <div class="lane-player">
+                            <div class="lp-avatar">EM</div>
+                            <div class="lp-name">Emily</div>
+                            <div class="lp-score">Score: 105</div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- RIGHT: Center Leaderboard (Mirrored) -->
+                <div class="tablet-sidebar">
+                    <div class="sidebar-header">Today's Legends</div>
+                    <div class="lb-row"><span class="lb-rank">1</span><span class="lb-name">BigMike</span><span class="lb-score">185</span></div>
+                    <div class="lb-row"><span class="lb-rank">2</span><span class="lb-name">SarahK</span><span class="lb-score">172</span></div>
+                    <div class="lb-row"><span class="lb-rank">3</span><span class="lb-name">BowlKing</span><span class="lb-score">168</span></div>
+                    <div class="lb-row"><span class="lb-rank">4</span><span class="lb-name">Dave99</span><span class="lb-score">165</span></div>
+                    <div class="lb-row"><span class="lb-rank">5</span><span class="lb-name">Jen_L</span><span class="lb-score">150</span></div>
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+
+</body>
+</html>
